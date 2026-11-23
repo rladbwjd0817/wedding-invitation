@@ -136,10 +136,6 @@ export default function MessageSection() {
   const skyRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    console.log('myStarIds:', myStarIds)
-  }, [myStarIds])
-
-  useEffect(() => {
     setTimeout(() => {
       try {
         const saved = JSON.parse(localStorage.getItem(MY_STAR_IDS_KEY) || '[]') as string[]
@@ -206,15 +202,12 @@ export default function MessageSection() {
         .insert([{ nickname: nick, message: msg, password: pw }])
         .select()
 
-      console.log('insert result:', data, error)
       if (error) { console.error('[stars] insert error:', error); return }
 
       const newId  = String(data[0].id)
-      console.log('새 별 id:', newId, '| 기존 myStarIds:', myStarIds)
       const newIds = [...myStarIds, newId]
       localStorage.setItem(MY_STAR_IDS_KEY, JSON.stringify(newIds))
       setMyStarIds(newIds)
-      console.log('myStarIds 업데이트 →', newIds)
     } finally {
       setIsSubmitting(false)
     }

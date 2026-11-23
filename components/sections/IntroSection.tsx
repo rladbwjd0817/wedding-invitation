@@ -20,7 +20,7 @@ const STARS: readonly { cx: number; cy: number; r: number; color: string; glow: 
 
   // ── 꼬리 끝 (Shaula 영역) [인덱스 9-11] ─────────────────────────────
   { cx: 390, cy: 105, r: 5.0 * 1.8 * 0.8, color: '#E8B49A', glow: 'medium'  }, // 별 9 — 밝은 꼬리별
-  { cx: 380, cy:  55, r: 4.0 * 1.8 * 0.7, color: '##F2C4A0', glow: 'medium'  }, // 별 10
+  { cx: 380, cy:  55, r: 4.0 * 1.8 * 0.7, color: '#F2C4A0', glow: 'medium'  }, // 별 10
   { cx: 360, cy:  15, r: 3.0 * 1.8 * 0.8, color: '#B8892A', glow: 'small'   }, // 별 11
 ]
 
