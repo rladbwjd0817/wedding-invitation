@@ -1,0 +1,22 @@
+name: Supabase Keep-Warm
+
+# Supabase 무료 플랜은 약 1주 미사용 시 자동 일시중지(pause)된다.
+# 3일마다 가볍게 REST를 한 번 찔러 깨어있게 유지해 하객이 콜드 스타트를 겪지 않게 한다.
+# (apikey는 클라이언트 번들에도 들어가는 공개 publishable 키라 그대로 둬도 안전)
+
+on:
+  schedule:
+    - cron: '0 0 */3 * *'   # 3일마다 00:00 UTC
+  workflow_dispatch:         # 수동 실행도 가능
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST
+        run: |
+          code=$(curl -sS -o /dev/null -w "%{http_code}" \
+            "https://klaffqsbxntfsaligfyv.supabase.co/rest/v1/star_messages?select=id&limit=1" \
+            -H "apikey: sb_publishable_88N6jf04hX84KbecjygMBA_Fgrxu7rV")
+          echo "Supabase REST responded: HTTP $code"
+          test "$code" = "200"

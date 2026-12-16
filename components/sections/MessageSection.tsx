@@ -143,14 +143,25 @@ export default function MessageSection() {
       } catch { /* ignore */ }
     }, 0)
 
-    supabase
-      .from('star_messages')
-      .select('id, nickname, message')
-      .order('created_at', { ascending: true })
-      .then(({ data, error }) => {
-        if (error) { console.error('[stars] load error:', error); return }
-        if (data)  setUserStars(data.map(row => rowToStar(row as Record<string, unknown>)))
-      })
+    // 별 불러오기 — Supabase 무료 플랜 콜드 스타트(pause 해제) 대비 자동 재시도
+    let cancelled = false
+    async function loadStars(attempt = 0) {
+      const { data, error } = await supabase
+        .from('star_messages')
+        .select('id, nickname, message')
+        .order('created_at', { ascending: true })
+      if (cancelled) return
+      if (error) {
+        if (attempt < 4) {
+          setTimeout(() => loadStars(attempt + 1), 1500 * (attempt + 1))
+        } else {
+          console.error('[stars] load error:', error)
+        }
+        return
+      }
+      if (data) setUserStars(data.map(row => rowToStar(row as Record<string, unknown>)))
+    }
+    loadStars()
 
     const chName = `star_ch_${Date.now()}`
     const channel = supabase
@@ -168,7 +179,7 @@ export default function MessageSection() {
       )
       .subscribe()
 
-    return () => { supabase.removeChannel(channel) }
+    return () => { cancelled = true; supabase.removeChannel(channel) }
   }, [])
 
   const allStars = [...DUMMY_STARS, ...userStars]
