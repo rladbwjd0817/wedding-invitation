@@ -1,11 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-
-// 결혼 날짜 — 나중에 props로 교체 예정
-const WEDDING_YEAR = 2027
-const WEDDING_MONTH = 10  // 1-indexed
-const WEDDING_DAY = 23
+import type { InvitationContent } from '@/lib/types'
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
 
@@ -26,7 +22,8 @@ function calcDDay(year: number, month: number, day: number): number {
   return Math.round((wedding.getTime() - today.getTime()) / 86_400_000)
 }
 
-export default function CalendarSection() {
+export default function CalendarSection({ date }: { date: InvitationContent['date'] }) {
+  const [WEDDING_YEAR, WEDDING_MONTH, WEDDING_DAY] = date.iso.split('-').map(Number)
   const days = buildCalendarDays(WEDDING_YEAR, WEDDING_MONTH)
   const [dDayLabel, setDDayLabel] = useState<string>('')
 

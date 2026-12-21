@@ -1,3 +1,5 @@
+import type { InvitationContent } from '@/lib/types'
+
 // 전갈자리 별 좌표 — viewBox 0 0 440 240 기준
 // glow: 'antares' | 'medium' | 'small' — 글로우 강도 구분
 const STARS: readonly { cx: number; cy: number; r: number; color: string; glow: 'antares' | 'medium' | 'small' }[] = [
@@ -45,7 +47,7 @@ function starPolygon(cx: number, cy: number, r: number): string {
   }).join(' ')
 }
 
-export default function IntroSection() {
+export default function IntroSection({ couple, date }: { couple: InvitationContent['couple']; date: InvitationContent['date'] }) {
   return (
     <section className="pt-16 pb-14 bg-[#EEE9E1]">
       <style>{`
@@ -101,10 +103,10 @@ export default function IntroSection() {
       {/* 이름 · 날짜 */}
       <div className="mt-10 px-6 text-center">
         <p className="font-serif text-3xl text-charcoal tracking-wide">
-          YUJEONG <span className="text-gold">·</span> JAEKEUN
+          {couple.brideEn} <span className="text-gold">·</span> {couple.groomEn}
         </p>
         <p className="mt-3 font-sans text-xs tracking-[0.2em] text-charcoal/50">
-          2027. 10. 23. SAT
+          {date.display}
         </p>
       </div>
     </section>

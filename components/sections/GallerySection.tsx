@@ -5,23 +5,10 @@ import Image from 'next/image'
 
 interface GallerySectionProps {
   images: string[]
+  objectPositions?: string[]
 }
 
-// 이미지별 크롭 위치 — images prop 배열 순서와 동일
-// 조정 필요 시 해당 인덱스 값만 수정
-const OBJECT_POSITIONS = [
-  'center center', // 01
-  'center center', // 02
-  'center center', // 03
-  'center center', // 04
-  'center top',    // 05
-  'center center', // 06
-  'left center',   // 07
-  'center center', // 08
-  'left center',   // 09
-]
-
-export default function GallerySection({ images }: GallerySectionProps) {
+export default function GallerySection({ images, objectPositions = [] }: GallerySectionProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const touchStartX = useRef<number>(0)
 
@@ -80,7 +67,7 @@ export default function GallerySection({ images }: GallerySectionProps) {
               sizes="(max-width: 768px) 33vw, 25vw"
               style={{
                 objectFit: 'cover',
-                objectPosition: OBJECT_POSITIONS[i] ?? 'center center',
+                objectPosition: objectPositions[i] ?? 'center center',
               }}
             />
           </button>

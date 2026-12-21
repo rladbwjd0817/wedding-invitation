@@ -13,27 +13,7 @@ interface AccountGroup {
   accounts: Account[]
 }
 
-// 더미 계좌 데이터 — 나중에 props로 교체 예정
-const ACCOUNT_GROUPS: AccountGroup[] = [
-  {
-    label: '신랑측',
-    accounts: [
-      { name: '김재근', bank: '카카오뱅크', number: '3333-00-0000000' },
-      { name: '김한민', bank: '국민은행', number: '000000-00-000000' },
-      { name: '한수경', bank: '신한은행', number: '000-000-000000' },
-    ],
-  },
-  {
-    label: '신부측',
-    accounts: [
-      { name: '김유정', bank: '카카오뱅크', number: '3333-00-0000000' },
-      { name: '김경연', bank: '경남은행', number: '000000-00-000000' },
-      { name: '배은주', bank: '농협은행', number: '000-000-000000' },
-    ],
-  },
-]
-
-export default function MoneySection() {
+export default function MoneySection({ groups }: { groups: AccountGroup[] }) {
   const [openGroups, setOpenGroups] = useState<Set<number>>(new Set())
   const [toast, setToast] = useState(false)
 
@@ -66,7 +46,7 @@ export default function MoneySection() {
 
       {/* 계좌 그룹 */}
       <div className="space-y-4">
-        {ACCOUNT_GROUPS.map((group, gi) => {
+        {groups.map((group, gi) => {
           const isOpen = openGroups.has(gi)
           return (
             <div key={gi} className="border border-warm-white/15 rounded-xl overflow-hidden">
