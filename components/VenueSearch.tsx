@@ -4,6 +4,17 @@ import { useRef, useState } from 'react'
 
 export interface VenuePick {
   venueName: string
+  hall: string
+  address: string
+  lat: number
+  lng: number
+  mapQuery: string
+  transitLine?: string // 가장 가까운 지하철역 기반 하차 안내(있을 때만)
+}
+
+interface SearchResult {
+  venueName: string
+  hall: string
   address: string
   lat: number
   lng: number
@@ -17,8 +28,9 @@ const INPUT =
 
 export default function VenueSearch({ onPick }: { onPick: (v: VenuePick) => void }) {
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState<VenuePick[]>([])
+  const [results, setResults] = useState<SearchResult[]>([])
   const [status, setStatus] = useState<'idle' | 'loading' | 'empty' | 'error'>('idle')
+  const [picking, setPicking] = useState(false)
   const reqId = useRef(0)
 
   async function search() {
@@ -31,7 +43,7 @@ export default function VenueSearch({ onPick }: { onPick: (v: VenuePick) => void
       const res = await fetch(`/api/venue?q=${encodeURIComponent(q)}`, { cache: 'no-store' })
       if (id !== reqId.current) return // 더 최근 검색이 있으면 무시
       if (!res.ok) { setStatus('error'); return }
-      const data = (await res.json()) as { results?: VenuePick[] }
+      const data = (await res.json()) as { results?: SearchResult[] }
       if (id !== reqId.current) return
       const list = data.results ?? []
       setResults(list.slice(0, 8))
@@ -41,8 +53,23 @@ export default function VenueSearch({ onPick }: { onPick: (v: VenuePick) => void
     }
   }
 
-  function pick(r: VenuePick) {
-    onPick(r)
+  async function pick(r: SearchResult) {
+    setPicking(true)
+    let transitLine: string | undefined
+    try {
+      // 좌표로 가장 가까운 지하철역 조회 → 하차 안내 자동 생성
+      const res = await fetch(`/api/venue?lat=${r.lat}&lng=${r.lng}`, { cache: 'no-store' })
+      if (res.ok) {
+        const data = (await res.json()) as { subway?: { name: string; walkMin: number } | null }
+        if (data.subway?.name) {
+          transitLine = `지하철 ${data.subway.name}에서 도보 약 ${data.subway.walkMin}분`
+        }
+      }
+    } catch {
+      // 지하철 조회 실패는 무시(나머지 값은 그대로 채움)
+    }
+    onPick({ ...r, transitLine })
+    setPicking(false)
     setResults([])
     setQuery('')
     setStatus('idle')
@@ -78,6 +105,10 @@ export default function VenueSearch({ onPick }: { onPick: (v: VenuePick) => void
         <p className="font-sans text-xs" style={{ color: '#F87171' }}>검색에 실패했어요. 잠시 후 다시 시도해주세요.</p>
       )}
 
+      {picking && (
+        <p className="font-sans text-xs text-warm-white/40">정보 불러오는 중…</p>
+      )}
+
       {results.length > 0 && (
         <ul className="space-y-1">
           {results.map((r, i) => (
@@ -85,9 +116,12 @@ export default function VenueSearch({ onPick }: { onPick: (v: VenuePick) => void
               <button
                 type="button"
                 onClick={() => pick(r)}
-                className="w-full text-left rounded-lg border border-warm-white/10 px-3 py-2 hover:border-gold/50 transition-colors"
+                disabled={picking}
+                className="w-full text-left rounded-lg border border-warm-white/10 px-3 py-2 hover:border-gold/50 transition-colors disabled:opacity-40"
               >
-                <span className="block font-sans text-sm text-warm-white">{r.venueName}</span>
+                <span className="block font-sans text-sm text-warm-white">
+                  {r.venueName}{r.hall ? ` · ${r.hall}` : ''}
+                </span>
                 <span className="block font-sans text-[11px] text-warm-white/40 mt-0.5">
                   {r.address}
                 </span>

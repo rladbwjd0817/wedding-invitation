@@ -239,10 +239,15 @@ export default function CoupleAdminPage({ params }: { params: Promise<{ slug: st
         <Card title="오시는 길">
           <VenueSearch onPick={v => update(d => {
             d.location.venueName = v.venueName
+            d.location.hall = v.hall
             d.location.address = v.address
             d.location.lat = v.lat
             d.location.lng = v.lng
             d.location.mapQuery = v.mapQuery
+            if (v.transitLine) {
+              const lines = d.location.transit.lines.filter(l => l.trim() !== '')
+              if (!lines.includes(v.transitLine)) d.location.transit.lines = [v.transitLine, ...lines]
+            }
           })} />
           <Field label="예식장 이름" value={c.location.venueName} onChange={v => update(d => { d.location.venueName = v })} />
           <Field label="홀" value={c.location.hall} onChange={v => update(d => { d.location.hall = v })} />
